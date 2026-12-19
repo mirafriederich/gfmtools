@@ -9,8 +9,9 @@ gfm_clean(
   exclusion = NULL,
   exclusion_value = 1,
   reference_water = NULL,
-  likelihood = NULL,
-  min_likelihood = NULL
+  reference_values = c(1, 2),
+  uncertainty = NULL,
+  max_uncertainty = NULL
 )
 }
 \arguments{
@@ -21,21 +22,26 @@ gfm_clean(
 \item{exclusion_value}{Value that marks excluded pixels in \code{exclusion}.
 Check the GFM product definition document for the encoding of your data.}
 
-\item{reference_water}{Optional reference water raster (\code{1} = water).
-Flooded pixels that are reference water are set to \code{0}.}
+\item{reference_water}{Optional reference water mask raster. Flooded
+pixels that are reference water are set to \code{0}.}
 
-\item{likelihood}{Optional likelihood/uncertainty raster on the same grid.}
+\item{reference_values}{Values in \code{reference_water} that count as water.
+In the GFM download, \code{1} = permanent and \code{2} = seasonal water body.}
 
-\item{min_likelihood}{Optional threshold. Flooded pixels with a
-\code{likelihood} value below it are set to \code{0}. Check the scale and
-direction of the layer in the GFM documentation before using this.}
+\item{uncertainty}{Optional "Likelihood Values" raster (file name part
+\code{ENSEMBLE_UNCERTAINTY}) on the same grid. In the GFM legend \code{1} means
+high flood extent confidence and \code{100} low confidence, so \strong{higher values
+mean more uncertainty}.}
+
+\item{max_uncertainty}{Optional threshold. Flooded pixels with an
+\code{uncertainty} value above it are set to \code{0}.}
 }
 \value{
 A \link[terra:SpatRaster]{terra::SpatRaster} with values \code{1}, \code{0} and \code{NA}.
 }
 \description{
 Turns a raw flood map into a map that distinguishes three states:
-flooded (\code{1}), not flooded (\code{0}) and \strong{not assessable} (\code{NA})
+flooded (\code{1}), not flooded (\code{0}) and \strong{not assessable} (\code{NA}).
 Pixels in the exclusion mask are set to \code{NA}, because the SAR data cannot
 deliver a reliable flood/no-flood decision there.
 }

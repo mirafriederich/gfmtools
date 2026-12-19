@@ -20,7 +20,16 @@ gfm_read <- function(files, dates = NULL) {
   if (length(missing) > 0) {
     stop("File(s) not found: ", paste(missing, collapse = ", "), call. = FALSE)
   }
-  r <- terra::rast(files)
+  rasters <- lapply(files, terra::rast)
+  same_grid <- vapply(rasters[-1], function(x) {
+    terra::compareGeom(rasters[[1]], x, stopOnError = FALSE)
+  }, logical(1))
+  if (length(rasters) > 1 && !all(same_grid)) {
+    stop("The files do not share the same extent, resolution and CRS ",
+         "(for example different GFM tiles). Read them one by one or ",
+         "mosaic the tiles of one layer first.", call. = FALSE)
+  }
+  r <- terra::rast(rasters)
   names(r) <- tools::file_path_sans_ext(basename(files))
   if (!is.null(dates)) {
     if (length(dates) != terra::nlyr(r)) {
