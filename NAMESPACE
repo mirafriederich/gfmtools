@@ -2,6 +2,7 @@
 
 export(gfm_aois)
 export(gfm_clean)
+export(gfm_download)
 export(gfm_files)
 export(gfm_find_floods)
 export(gfm_flood_area)

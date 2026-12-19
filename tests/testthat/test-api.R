@@ -33,6 +33,15 @@ fake_api <- function(req) {
     return(httr2::response_json(body = list(
       product_id = "p2", affected_population = 0, affected_landcover = list())))
   }
+  if (grepl("/products/sentinel-1/p1", url)) {
+    return(httr2::response_json(body = list(
+      list(product_id = "p1", layer_id = 7,
+           metadata = list(identifier = "S1D_TEST_SCENE")))))
+  }
+  if (grepl("/download/scene-file/S1D_TEST_SCENE/a1/", url)) {
+    return(httr2::response_json(body = list(
+      download_link = "https://example.org/share/abc/download")))
+  }
   httr2::response_json(status_code = 404, body = list())
 }
 
@@ -90,4 +99,24 @@ test_that("gfm_find_floods keeps scenes with flooded area", {
   expect_equal(f$affected_population, 13)
   all_scenes <- gfm_find_floods("a1", "2026-12-01", "2026-12-19", only_floods = FALSE)
   expect_equal(all_scenes$flooded_area_km2, c(0.012, 0))
+})
+
+test_that("gfm_download fetches layers and returns a file table", {
+  reset_state()
+  httr2::local_mocked_responses(fake_api)
+  testthat::local_mocked_bindings(
+    .gfm_download_file = function(link, dest) { writeLines("x", dest); dest },
+    .gfm_unpack = function(zip, dir) {
+      f <- file.path(dir, "EU_E045N015T3_ENSEMBLE_FLOOD_20261122T170731_VV_EU020M_E045N015T3_20261122.tif")
+      file.create(f)
+      f
+    }
+  )
+  gfm_login(email = "a@b.de", password = "x")
+  d <- tempfile()
+  out <- gfm_download("a1", "p1", layers = "flood", dir = d)
+  expect_equal(out$layer, "flood")
+  expect_equal(out$tile, "E045N015T3")
+  expect_true(dir.exists(d))
+  expect_error(gfm_download("a1", "p1", layers = "nonsense", dir = d), "should be one of")
 })

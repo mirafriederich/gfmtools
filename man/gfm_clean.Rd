@@ -23,7 +23,9 @@ gfm_clean(
 Check the GFM product definition document for the encoding of your data.}
 
 \item{reference_water}{Optional reference water mask raster. Flooded
-pixels that are reference water are set to \code{0}.}
+pixels that are reference water are set to \code{0}. The GFM reference water
+mask can come on a slightly different grid than the flood layer; it is
+then resampled to the flood grid (nearest neighbour).}
 
 \item{reference_values}{Values in \code{reference_water} that count as water.
 In the GFM download, \code{1} = permanent and \code{2} = seasonal water body.}

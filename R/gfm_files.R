@@ -21,6 +21,11 @@ gfm_files <- function(dir) {
   }
   paths <- list.files(dir, pattern = "\\.tif$", recursive = TRUE,
                       full.names = TRUE, ignore.case = TRUE)
+  .gfm_describe(paths)
+}
+
+# Internal: build the file table from a vector of file paths
+.gfm_describe <- function(paths) {
   nm <- basename(paths)
 
   layer <- rep(NA_character_, length(nm))

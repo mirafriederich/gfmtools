@@ -75,3 +75,14 @@ test_that("gfm_mosaic merges tiles and crops to an aoi", {
   expect_error(gfm_mosaic(fs, aoi = terra::ext(100, 110, 100, 110)), "overlap")
   expect_error(gfm_mosaic(fs, aoi = "x"), "SpatVector")
 })
+
+test_that("gfm_clean resamples a reference water mask on a different grid", {
+  f <- terra::rast(nrows = 4, ncols = 4, vals = 1,
+                   ext = c(0, 1, 0, 1), crs = "EPSG:4326")
+  rw <- terra::rast(nrows = 2, ncols = 2, vals = c(1, 0, 0, 2),
+                    ext = c(0, 1, 0, 1), crs = "EPSG:4326")
+  expect_message(out <- gfm_clean(f, reference_water = rw), "Resampling")
+  v <- as.vector(terra::values(out))
+  expect_equal(sum(v == 0), 8)   # two of the four reference cells are water
+  expect_equal(sum(v == 1), 8)
+})

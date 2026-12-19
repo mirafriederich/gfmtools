@@ -10,7 +10,9 @@
 #' @param exclusion_value Value that marks excluded pixels in `exclusion`.
 #'   Check the GFM product definition document for the encoding of your data.
 #' @param reference_water Optional reference water mask raster. Flooded
-#'   pixels that are reference water are set to `0`.
+#'   pixels that are reference water are set to `0`. The GFM reference water
+#'   mask can come on a slightly different grid than the flood layer; it is
+#'   then resampled to the flood grid (nearest neighbour).
 #' @param reference_values Values in `reference_water` that count as water.
 #'   In the GFM download, `1` = permanent and `2` = seasonal water body.
 #' @param uncertainty Optional "Likelihood Values" raster (file name part
@@ -32,7 +34,12 @@ gfm_clean <- function(flood, exclusion = NULL, exclusion_value = 1,
   out <- flood
 
   if (!is.null(reference_water)) {
-    .check_same_grid(flood, reference_water, "reference_water")
+    .check_raster(reference_water, "reference_water")
+    if (!terra::compareGeom(flood, reference_water, stopOnError = FALSE)) {
+      message("Resampling `reference_water` to the grid of `flood` ",
+              "(nearest neighbour).")
+      reference_water <- terra::resample(reference_water, flood, method = "near")
+    }
     is_water <- Reduce(`|`, lapply(reference_values, function(v) reference_water == v))
     out <- terra::cover(terra::ifel(is_water, 0, NA), out)
   }
