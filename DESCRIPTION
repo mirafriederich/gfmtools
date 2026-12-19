@@ -1,9 +1,13 @@
 Package: gfmtools
-Title: What the Package Does (One Line, Title Case)
+Title: Tools for Analysing Copernicus Global Flood Monitoring Products
 Version: 0.0.0.9000
 Authors@R: 
-    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"))
-Description: What the package does (one paragraph).
+    person("Mira", "Friederich", , "deine.echte@mail.de", role = c("aut", "cre"))
+Description: Helper functions for working with flood products of the
+    Copernicus Emergency Management Service Global Flood Monitoring (GFM).
+    The package applies the GFM quality layers (exclusion mask, likelihood),
+    computes flooded area together with the area that could not be assessed,
+    and derives flood frequency from multiple scenes.
 License: MIT + file LICENSE
 Config/roxygen2/version: 8.1.2
 Encoding: UTF-8
